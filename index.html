@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Carson's Books">
+<meta name="theme-color" content="#0D0F13">
+<meta name="robots" content="noindex, nofollow">
+<title>Carson's Summer Listening</title>
+<style>
+:root{
+  --green:#1DB954; --green-edge:#0E7A36; --green-glow:rgba(29,185,84,.45);
+  --blue:#3DA9FC; --blue-edge:#1C6FB4; --blue-glow:rgba(61,169,252,.4);
+  --gold:#FFC93C; --gold-edge:#C29014; --purple:#C77DFF; --orange:#FF9F45;
+  --bg:#0D0F13; --card:#171C23; --card2:#222933; --line:#2A323D; --paper:#3A4148;
+  --ink:#F2F6F4; --sub:#9AA7B0; --hook:#C9D4CE;
+  --radius:18px; --shadow:0 4px 16px rgba(0,0,0,.45);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;padding-bottom:60px}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px}
+/* header */
+header{padding:28px 4px 8px}
+h1{font-size:clamp(30px,6vw,44px);font-weight:800;letter-spacing:-.5px}
+h1 .accent{background:linear-gradient(90deg,var(--green),var(--blue) 55%,var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tagline{font-size:16px;color:var(--sub);margin-top:6px;max-width:52ch}
+/* big picture */
+.bigpic{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-top:20px}
+.bigpic h2{font-size:18px;font-weight:800;margin-bottom:4px}
+.bigpic p{font-size:14px;color:var(--sub);margin-bottom:14px}
+.waffle{display:grid;grid-template-columns:repeat(auto-fill,minmax(16px,1fr));gap:5px;margin-bottom:14px}
+.dot{aspect-ratio:1/1;border-radius:4px;opacity:0;transform:scale(.3);animation:pop .3s ease forwards}
+@keyframes pop{to{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){.dot{animation:none;opacity:1;transform:none}}
+.dot.spotify{background:var(--green);box-shadow:0 0 6px var(--green-glow)}
+.dot.library{background:var(--blue);box-shadow:0 0 6px var(--blue-glow)}
+.dot.none{background:var(--paper)}
+.dot.heard{box-shadow:inset 0 0 0 3px var(--gold),0 0 8px rgba(255,201,60,.5)}
+.legend{display:flex;flex-wrap:wrap;gap:8px}
+.legend button{display:flex;align-items:center;gap:8px;border:2px solid var(--line);background:var(--card2);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;min-height:44px}
+.legend button .swatch{width:14px;height:14px;border-radius:4px}
+.legend button:active{transform:translateY(2px)}
+/* progress */
+.progress{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 20px;margin-top:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lvl{background:var(--gold);color:#1A1200;font-weight:900;font-size:12px;letter-spacing:.6px;padding:6px 10px;border-radius:8px;box-shadow:0 3px 0 var(--gold-edge),0 0 14px rgba(255,201,60,.35);white-space:nowrap}
+.bar{flex:1;min-width:140px;height:14px;background:#0A0C10;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.bar>div{height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--orange));border-radius:999px;transition:width .4s ease;box-shadow:0 0 12px rgba(255,201,60,.55)}
+.progress .label{font-size:14px;font-weight:800;white-space:nowrap}
+.progress .msg{font-size:13px;color:var(--sub);flex-basis:100%}
+/* filters */
+.filters{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 82%,rgba(13,15,19,0));padding:12px 0 16px;margin-top:10px}
+.chip-row{display:flex;gap:8px;overflow-x:auto;padding:4px 2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.chip-row::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 16px;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer;min-height:44px}
+.chip.active{background:var(--green);color:#06130B;border-color:var(--green);box-shadow:0 3px 0 var(--green-edge),0 0 16px var(--green-glow)}
+.chip .n{opacity:.6;font-weight:600;font-size:13px}
+.chip:active{transform:translateY(2px)}
+/* cards */
+.grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:6px}
+@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+.count-line{font-size:13px;color:var(--sub);margin:4px 2px 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:8px;border-left:6px solid var(--paper)}
+.card.spotify{border-left-color:var(--green)}
+.card.library{border-left-color:var(--blue)}
+.card.none{border-left-color:var(--paper)}
+.card .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.card h3{font-size:17px;font-weight:800;line-height:1.25}
+.card .author{font-size:13px;color:var(--sub);font-weight:600;margin-top:2px}
+.card .hook{font-size:14.5px;color:var(--hook)}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.badge{font-size:11px;font-weight:800;letter-spacing:.4px;padding:4px 8px;border-radius:6px}
+.badge.star{background:rgba(255,201,60,.16);color:var(--gold)}
+.badge.music{background:rgba(199,125,255,.16);color:var(--purple)}
+.badge.heavy{background:rgba(255,159,69,.16);color:var(--orange)}
+.badge.classic{background:rgba(61,169,252,.16);color:var(--blue)}
+.actions{display:flex;gap:8px;margin-top:2px;flex-wrap:wrap}
+.btn{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:12px;padding:13px 14px;font-size:15px;font-weight:800;cursor:pointer;text-decoration:none;text-align:center;min-height:48px}
+.btn.play{background:var(--green);color:#06130B;box-shadow:0 4px 0 var(--green-edge),0 0 18px var(--green-glow)}
+.btn.play:active{transform:translateY(3px);box-shadow:0 1px 0 var(--green-edge)}
+.btn.free{background:var(--blue);color:#04121F;box-shadow:0 4px 0 var(--blue-edge),0 0 18px var(--blue-glow)}
+.btn.free:active{transform:translateY(3px);box-shadow:0 1px 0 var(--blue-edge)}
+.btn.ghost{flex:0 0 auto;background:var(--card2);color:var(--sub);font-size:20px;width:48px;border:1px solid var(--line)}
+.btn.ghost.on{background:var(--gold);color:#1A1200;border-color:var(--gold);box-shadow:0 0 14px rgba(255,201,60,.45)}
+.paper-note{font-size:13px;color:var(--sub);font-style:italic}
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:0}
+.overlay.open{display:flex}
+.sheet{background:var(--card);border-top:2px solid var(--line);border-radius:22px 22px 0 0;max-width:640px;width:100%;max-height:86vh;overflow-y:auto;padding:24px 22px 40px;-webkit-overflow-scrolling:touch}
+.sheet h3{font-size:20px;font-weight:800;margin-bottom:4px;padding-right:44px}
+.sheet .sub{font-size:14px;color:var(--sub);margin-bottom:16px}
+.close-x{position:absolute;margin-left:auto;float:right;background:var(--card2);color:var(--ink);border:1px solid var(--line);width:40px;height:40px;border-radius:50%;font-size:18px;font-weight:800;cursor:pointer}
+.step{display:flex;gap:14px;margin-bottom:16px;align-items:flex-start}
+.step .num{flex:0 0 34px;height:34px;border-radius:10px;background:var(--blue);color:#04121F;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 3px 0 var(--blue-edge)}
+.step p{font-size:15px;padding-top:5px;color:var(--hook)}
+.step b{color:var(--ink)}
+.step a{color:var(--blue);font-weight:700}
+.copybox{display:flex;gap:8px;margin:6px 0 16px}
+.copybox input{flex:1;border:2px solid var(--line);border-radius:12px;padding:12px;font-size:14px;color:var(--ink);background:#10141A}
+.copybox button{background:var(--gold);color:#1A1200;border:none;border-radius:12px;padding:12px 18px;font-weight:900;font-size:14px;cursor:pointer;min-width:92px;box-shadow:0 3px 0 var(--gold-edge)}
+.copybox button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--gold-edge)}
+.copybox button.done{background:var(--green);color:#06130B;box-shadow:0 3px 0 var(--green-edge)}
+.tinynote{font-size:12.5px;color:var(--sub)}
+/* grownups */
+details.grown{margin-top:26px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px}
+details.grown summary{font-weight:800;font-size:15px;cursor:pointer;color:var(--ink)}
+details.grown p{font-size:14px;color:var(--hook);margin-top:10px}
+details.grown a{color:var(--blue);font-weight:700}
+footer{margin-top:22px;text-align:center;font-size:13px;color:var(--sub)}
+/* accessibility */
+.chip:focus-visible,.btn:focus-visible,.legend button:focus-visible,.copybox button:focus-visible,.close-x:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>CARSON'S <span class="accent">SUMMER LISTENING</span></h1>
+  <p class="tagline"><b>Your whole reading list just became a game.</b> Pick a vibe, press play, earn XP — listening totally counts as reading. Basically an obby for your ears.</p>
+</header>
+
+<div id="nojs-note" style="margin-top:20px;background:#171C23;border:2px solid #FFC93C;border-radius:18px;padding:18px 20px;font-size:15px;line-height:1.5;color:#F2F6F4">
+  <b style="color:#FFC93C">Seeing empty boxes?</b> You're in a preview that doesn't run apps. All 126 books load in a real browser:<br>
+  <b>Mac:</b> double-click the file (or right-click &gt; Open With &gt; Safari or Chrome).<br>
+  <b>iPad:</b> previews and local files can't run this — open the web link from Uncle Jack in Safari, then Share &gt; Add to Home Screen to make it an app.
+</div>
+
+<section class="bigpic" id="bigpic">
+  <h2>World map</h2>
+  <p>Every block is one book on your list. <b>Tap a color</b> to warp straight to those.</p>
+  <div class="waffle" id="waffle"></div>
+  <div class="legend" id="legend"></div>
+</section>
+
+<section class="progress">
+  <span class="lvl" id="prog-lvl">LVL: NOOB</span>
+  <span class="label" id="prog-label">0 heard</span>
+  <div class="bar"><div id="prog-fill"></div></div>
+  <span class="msg" id="prog-msg">Finish a book, tap its star, earn XP. That's the whole game.</span>
+</section>
+
+<div class="filters">
+  <div class="chip-row" id="source-chips"></div>
+  <div class="chip-row" id="vibe-chips" style="margin-top:8px"></div>
+</div>
+
+<p class="count-line" id="count-line"></p>
+<main class="grid" id="grid"></main>
+
+<details class="grown">
+  <summary>For the grown-ups (tap me)</summary>
+  <p><b>Green books</b> are on Spotify. Ones tagged PLAYS LIKE MUSIC stream like albums on any Premium account — family members included, no audiobook hours needed. The rest use Spotify audiobook hours: on Family/Duo plans only the plan manager has hours by default; the manager can add "Audiobooks+ for Plan Members" for this kiddo, or any single book can be unlocked as a one-time purchase at open.spotify.com (works even on free accounts). Spotify has announced household-wide audiobook plans coming later in 2026.</p>
+  <p><b>Blue books</b> have audiobooks on library apps. <a href="https://apps.apple.com/app/libby-by-overdrive/id1076402606">Libby</a> (free with a library card — most libraries let you sign up online) is the main one; <a href="https://apps.apple.com/app/hoopla-digital/id580643740">Hoopla</a> is a good backup. If your library doesn't carry a title, librarians can usually request it.</p>
+  <p><b>Make this an app:</b> open this file in Safari on the iPad, tap the Share button, then <b>Add to Home Screen</b>. It becomes a one-tap icon and works offline. Progress stars save on the device.</p>
+  <p style="font-size:12.5px">Spotify availability verified against the US catalog on July 5, 2026. Catalogs shift — if a link ever fails, search the title inside Spotify.</p>
+</details>
+
+<footer>Built for Carson &#10084; Uncle Jack. Game on.</footer>
+</div>
+
+<!-- modal -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script>
+"use strict";
+/* status: sp = Spotify audiobook, spm = Spotify album-style, lib = free at library, none = no audio */
+var BOOKS = [
+/* ---- SPOTIFY (true audiobooks) ---- */
+{t:"Amari and the Night Brothers",a:"B. B. Alston",v:"fantasy",s:"sp",star:1,h:"Her brother vanished. The Bureau of Supernatural Affairs knows why.",u:"https://open.spotify.com/show/0xZ1IFEqlCgmt5PFPvyrXM"},
+{t:"Tristan Strong Punches a Hole in the Sky",a:"Kwame Mbalia",v:"fantasy",s:"sp",star:1,h:"He punched the sky. Gods and monsters fell out. His bad.",u:"https://open.spotify.com/show/4hnruxgDMXW141hIvn5iNv"},
+{t:"The Screaming Staircase",a:"Jonathan Stroud",v:"spooky",s:"sp",star:1,h:"Teen ghost hunters for hire take on the deadliest haunted house in London.",u:"https://open.spotify.com/show/6YwPjOaaFtev2dGI1nSOxj"},
+{t:"Slacker",a:"Gordon Korman",v:"funny",s:"sp",star:1,h:"He invented a fake do-gooder club to hide his gaming. It took over his life.",u:"https://open.spotify.com/show/3XfQXopxNFfRTgQSvvxwCJ"},
+{t:"Coach",a:"Jason Reynolds",v:"real",s:"sp",star:1,h:"Track star gets new Jordans from Dad. Then Dad vanishes.",u:"https://open.spotify.com/show/2rEQmj0frxpRmbrBSEwx8s"},
+{t:"When Stars Are Scattered",a:"Victoria Jamieson + Omar Mohamed",v:"true",s:"sp",star:1,h:"Two brothers growing up in a refugee camp. True story, full-cast audio.",u:"https://open.spotify.com/show/0immbixjeM0lN5Gkn6mczp"},
+{t:"Charlie Thorne and the Last Equation",a:"Stuart Gibbs",v:"funny",s:"sp",h:"Kid genius + the CIA + Einstein's hidden equation. Global chase, go.",u:"https://open.spotify.com/show/04UgNVycabDalkqt2xSRpp"},
+{t:"Bye Forever, I Guess",a:"Jodi Meadows",v:"funny",s:"sp",h:"Online she's a legend. School is a whole other story.",u:"https://open.spotify.com/show/7aKxkUBwo5aWbLmBpyXnsn"},
+{t:"Not If You Break Up with Me First",a:"G. F. Miller",v:"funny",s:"sp",h:"Two best friends compete to be the world's WORST boyfriend and girlfriend.",u:"https://open.spotify.com/show/2EnbSl6kWRTAR6eu3Dcq8X"},
+{t:"The Westing Game",a:"Ellen Raskin",v:"spooky",s:"sp",h:"A dead millionaire turns his will into a game. Sixteen suspects, one winner.",u:"https://open.spotify.com/show/5d5CbBtWPUNfo5Xj0RR18a",classic:1},
+{t:"The Mona Lisa Vanishes",a:"Nicholas Day",v:"spooky",s:"sp",h:"The TRUE story of the day somebody stole the Mona Lisa.",u:"https://open.spotify.com/show/3HQrFawzfgiPqNMMVDBYnf"},
+{t:"The Sun and the Star",a:"Rick Riordan + Mark Oshiro",v:"fantasy",s:"sp",h:"Percy Jackson world: two demigods walk into the Underworld to save a friend.",u:"https://open.spotify.com/show/00Ec0vXKaG9Bpw0GQOEhcC"},
+{t:"The Poisoned King",a:"Katherine Rundell",v:"fantasy",s:"sp",h:"Dragons are dying, the king is poisoned, and a sphinx is in the way.",u:"https://open.spotify.com/show/1PaExDYL9Hxy5MMYZqF1xM"},
+{t:"Boy 2.0",a:"Tracey Baptiste",v:"fantasy",s:"sp",h:"He just turned invisible. Now everyone wants to know how.",u:"https://open.spotify.com/show/5ClF5oUaY4FFdzkGnFtNV5"},
+{t:"The Last Cuentista",a:"Donna Barba Higuera",v:"fantasy",s:"sp",h:"The last storyteller alive, on a ship to a brand-new planet.",u:"https://open.spotify.com/show/53rgZ7ru81AquZyViDH1UY"},
+{t:"A Wrinkle in Time",a:"Madeleine L'Engle",v:"fantasy",s:"sp",h:"A rescue mission for her missing dad, across space and time itself.",u:"https://open.spotify.com/show/2Y0dq2SsEJ2ausCVsoV9JU",classic:1},
+{t:"Wink",a:"Rob Harrell",v:"real",s:"sp",h:"Surviving a rare eye cancer AND middle school, armed with art and rock music.",u:"https://open.spotify.com/show/2PSaReNK1k3EnnfBU5JS2s"},
+{t:"The Tenth Mistake of Hank Hooperman",a:"Gennifer Choldenko",v:"real",s:"sp",h:"Mom did not come home, and Hank has a toddler sister to protect.",u:"https://open.spotify.com/show/1wLu2KFcrKNS2mGtlBvyhx"},
+{t:"Efren Divided",a:"Ernesto Cisneros",v:"real",s:"sp",h:"His mom got deported. Now Efren holds the whole family together.",u:"https://open.spotify.com/show/11PmzJYkDUifuH8Pu1wqhJ"},
+{t:"Not Nothing",a:"Gayle Forman",v:"real",s:"sp",h:"A kid who did something bad meets a 107-year-old whose story changes everything.",u:"https://open.spotify.com/show/461IeebD5KY59hhxpcwVVS"},
+{t:"Happy & Sad & Everything True",a:"Alex Thayer",v:"real",s:"sp",h:"Turns out everyone at school is secretly worrying about something.",u:"https://open.spotify.com/show/0DEOvVJX67rwTWg6sbD4rr"},
+{t:"The Trouble with Heroes",a:"Kate Messner",v:"real",s:"sp",h:"Climb all 46 mountains in one summer, with a dog, or face the judge.",u:"https://open.spotify.com/show/4FvXbQBIJXzfVPVXCmvnrQ"},
+{t:"Fighting Words",a:"Kimberly Brubaker Bradley",v:"real",s:"sp",heavy:1,h:"Two sisters surviving everything, together. Powerful stuff.",u:"https://open.spotify.com/show/6QlRIoADiFCLB59z3Zq8jS"},
+{t:"Hidden Figures (Young Readers)",a:"Margot Lee Shetterly",v:"true",s:"sp",h:"The Black women mathematicians who launched America into space.",u:"https://open.spotify.com/show/7lk8iOUpKIxgqs1vB6vKUK"},
+{t:"Black History Is Your History",a:"Taylor Cassidy",v:"true",s:"sp",h:"Twelve icons who changed America: activists, astronauts, Olympians.",u:"https://open.spotify.com/show/6ySpiu3as1haw9BVQ6yDIv"},
+{t:"Octopus Ocean: Geniuses of the Deep",a:"Mark Leiren-Young",v:"true",s:"sp",h:"Octopuses: basically aliens, definitely geniuses.",u:"https://open.spotify.com/show/5eqhVBqomu3VHCdKnIQDnp"},
+{t:"The Blackbird Girls",a:"Anne Blankman",v:"true",s:"sp",h:"Chernobyl explodes, and two sworn enemies have to escape together.",u:"https://open.spotify.com/show/6uuBaoEdwCXTKFyDk0ljc6"},
+{t:"Pony",a:"R. J. Palacio",v:"true",s:"sp",h:"A boy, a ghost, and a dangerous rescue in the Wild West.",u:"https://open.spotify.com/show/3TjWVfJR1J5eVYgtiPoksv"},
+/* ---- SPOTIFY (plays like music - no audiobook hours) ---- */
+{t:"The Parker Inheritance",a:"Varian Johnson",v:"spooky",s:"spm",h:"A hidden letter, buried treasure, and a decades-old injustice to expose.",u:"https://open.spotify.com/album/727Lv5E4yByRBHlWhXmjgZ"},
+{t:"The False Prince",a:"Jennifer A. Nielsen",v:"fantasy",s:"spm",h:"An orphan is secretly trained to impersonate a missing prince.",u:"https://open.spotify.com/album/5IcykHtpwo6ZZZYe4fqI0S"},
+{t:"The Sea-Ringed World",a:"Maria Garcia Esperon",v:"fantasy",s:"spm",h:"Sacred myths and legends from all across the Americas.",u:"https://open.spotify.com/album/5vcmDHPtoLC6SilkHLIT5I"},
+{t:"King and the Dragonflies",a:"Kacen Callender",v:"real",s:"spm",h:"After his brother dies, King's whole world cracks open.",u:"https://open.spotify.com/album/7J5jZfMjC1omURbkF9jkQS"},
+{t:"Lupe Wong Won't Dance",a:"Donna Barba Higuera",v:"real",s:"spm",h:"Future MLB pitcher vs. mandatory square dancing. War.",u:"https://open.spotify.com/album/5ZVdleknGVqB8F6EeCzl9H"},
+{t:"All the Broken Pieces",a:"Ann E. Burg",v:"real",s:"spm",h:"Airlifted out of Vietnam, haunted by what he left behind.",u:"https://open.spotify.com/album/52hYzcyOq9EAgR4QbmqYjp"},
+{t:"Little Women",a:"Louisa May Alcott",v:"real",s:"spm",classic:1,unofficial:1,h:"Four sisters growing up, falling out, and holding on. The classic.",u:"https://open.spotify.com/album/7y6KYcNC7hopsNP2Mz9liP"},
+{t:"Anne of Green Gables",a:"L. M. Montgomery",v:"funny",s:"spm",classic:1,unofficial:1,h:"An orphan shows up by mistake and takes over everyone's hearts.",u:"https://open.spotify.com/album/6oq5LamnwJ789i0ACXjvWW"},
+/* ---- FREE AT THE LIBRARY ---- */
+{t:"The Six Queens of Henry VIII",a:"Honor Cargill",v:"true",s:"lib",h:"Six queens, scandals, treason, and fabulous outfits."},
+{t:"A Hero's Guide to Summer Vacation",a:"Pablo Cartaya",v:"real",s:"lib",h:"A road trip with a grumpy, famous grandpa changes everything."},
+{t:"The Ink Witch",a:"Steph Cherrywell",v:"fantasy",s:"lib",h:"Aunt shows up. Aunt is a witch. Mom becomes a puppet."},
+{t:"X Marks the Haunt",a:"Lindsay Currie",v:"spooky",s:"lib",h:"A lost crypt key wakes something dark in the cemetery."},
+{t:"I Witnessed the Great Train Robbery of 1963",a:"Andrea Debbink",v:"true",s:"lib",h:"A teen reporter stows away, straight into a real heist."},
+{t:"The Nine Moons of Han Yu and Luli",a:"Karina Yan Glaser",v:"fantasy",s:"lib",h:"Two kids, 1,200 years apart, one magical rescue."},
+{t:"Outside",a:"Jennifer L. Holm",v:"fantasy",s:"lib",h:"The walls kept her safe. Supposedly."},
+{t:"The Lions' Run",a:"Sara Pennypacker",v:"true",s:"lib",h:"Occupied France, a hidden horse, and one kid done with being scared."},
+{t:"The Experiment",a:"Rebecca Stead",v:"fantasy",s:"lib",h:"Normal sixth grader. Also: alien."},
+{t:"All the Blues in the Sky",a:"Renee Watson",v:"real",s:"lib",h:"After losing her best friend, Sage learns how to heal."},
+{t:"Booked",a:"Kwame Alexander",v:"real",s:"lib",h:"Soccer, words, and standing up for yourself."},
+{t:"School Trip",a:"Jerry Craft",v:"funny",s:"lib",h:"The class trip to Paris goes sideways, hilariously."},
+{t:"A Little Bit Super",a:"Leah Henderson (editor)",v:"fantasy",s:"lib",h:"Tiny superpowers, big problems."},
+{t:"Black Boy Joy",a:"Kwame Mbalia (editor)",v:"real",s:"lib",h:"Stories, comics, and poems about pure joy."},
+{t:"You Are Here: Connecting Flights",a:"Ellen Oh (editor)",v:"real",s:"lib",h:"Twelve kids, one airport, lives crossing paths."},
+{t:"The Jumbies",a:"Tracey Baptiste",v:"spooky",s:"lib",h:"Caribbean folklore: ancient magic vs. an evil spirit."},
+{t:"Amazing Immortals",a:"Dinah Williams",v:"fantasy",s:"lib",h:"Gods and goddesses from everywhere, explained."},
+{t:"Crash from Outer Space",a:"Candace Fleming",v:"true",s:"lib",h:"Roswell: what ACTUALLY happened?"},
+{t:"Fallout",a:"Steve Sheinkin",v:"true",s:"lib",h:"Spies, superbombs, and the Cold War's closest call."},
+{t:"All Thirteen",a:"Christina Soontornvat",v:"true",s:"lib",h:"Thirteen kids trapped in a flooding cave. The whole world watching."},
+{t:"Fatal Forecast",a:"Michael J. Tougias",v:"true",s:"lib",h:"72 hours, a savage storm, eight fishermen."},
+{t:"The Only Black Girls in Town",a:"Brandy Colbert",v:"real",s:"lib",h:"Two girls, mysterious journals, a hidden identity."},
+{t:"Yusef Azeem Is Not a Hero",a:"Saadia Faruqi",v:"real",s:"lib",h:"Standing up to hate in a small Texas town."},
+{t:"And Then, BOOM!",a:"Lisa Fipps",v:"real",s:"lib",h:"When everything falls apart, a scrappy dog shows up."},
+{t:"Starfish",a:"Lisa Fipps",v:"real",s:"lib",h:"Ellie refuses to shrink herself. Pool required."},
+{t:"Two Degrees",a:"Alan Gratz",v:"real",s:"lib",h:"Wildfire. Polar bear. Hurricane. Three kids survive."},
+{t:"Playing the Cards You're Dealt",a:"Varian Johnson",v:"real",s:"lib",h:"Winning at spades, even when life keeps cheating."},
+{t:"Jennifer Chan Is Not Alone",a:"Tae Keller",v:"real",s:"lib",h:"The new girl broke the rules. Then she vanished."},
+{t:"Slugfest",a:"Gordon Korman",v:"funny",s:"lib",h:"Summer PE with the misfits. Chaos guaranteed."},
+{t:"Pie in the Sky",a:"Remy Lai",v:"real",s:"lib",h:"New country, secret cakes, one extremely annoying little brother."},
+{t:"Answers in the Pages",a:"David Levithan",v:"real",s:"lib",h:"The whole town is suddenly fighting over one book."},
+{t:"Holler of the Fireflies",a:"David Barclay Moore",v:"real",s:"lib",h:"A Brooklyn kid at a West Virginia STEM camp. Life-changing."},
+{t:"Black Brother, Black Brother",a:"Jewell Parker Rhodes",v:"real",s:"lib",h:"Revenge, but make it fencing."},
+{t:"Treasure Island: Runaway Gold",a:"Jewell Parker Rhodes",v:"spooky",s:"lib",h:"Buried treasure hidden under modern-day Manhattan."},
+{t:"Barakah Beats",a:"Maleeha Siddiqui",v:"real",s:"lib",h:"Joining a rock band. Keeping it a secret."},
+{t:"The Labors of Hercules Beal",a:"Gary D. Schmidt",v:"real",s:"lib",h:"Twelve mythic labors, one Cape Cod kid."},
+{t:"Parachute Kids",a:"Betty C. Tang",v:"real",s:"lib",h:"Three siblings, alone in a new country."},
+{t:"Shark Teeth",a:"Sherri Winston",v:"real",s:"lib",h:"Holding a family together when it keeps cracking."},
+{t:"Maizy Chen's Last Chance",a:"Lisa Yee",v:"real",s:"lib",h:"A restaurant, a mystery, and a family's hidden history."},
+{t:"The Misfits: A Royal Conundrum",a:"Lisa Yee",v:"spooky",s:"lib",h:"Misfit kids secretly trained to stop a heist."},
+{t:"Puzzled",a:"Pan Cooke",v:"true",s:"lib",h:"Growing up with OCD: funny, honest, real."},
+{t:"Mexikid",a:"Pedro Martin",v:"true",s:"lib",h:"Nine kids, one van, an epic road trip to Mexico."},
+{t:"Normal: One Kid's Extraordinary Journey",a:"Magdalena + Nathaniel Newman",v:"true",s:"lib",h:"The real kid behind Wonder."},
+{t:"Undefeated: Jim Thorpe",a:"Steve Sheinkin",v:"true",s:"lib",h:"Jim Thorpe and football's greatest underdogs."},
+{t:"The Beloved World of Sonia Sotomayor",a:"Sonia Sotomayor",v:"true",s:"lib",h:"From the Bronx to the Supreme Court."},
+{t:"Maya and the Rising Dark",a:"Rena Barron",v:"fantasy",s:"lib",h:"Her dad guards the gateway to The Dark. He's missing."},
+{t:"The Eyes and the Impossible",a:"Dave Eggers",v:"fantasy",s:"lib",h:"A free dog, a big park, and a wild plan."},
+{t:"The Last Last-Day-of-Summer",a:"Lamar Giles",v:"fantasy",s:"lib",h:"They froze the last day of summer. Oops."},
+{t:"The Superteacher Project",a:"Gordon Korman",v:"funny",s:"lib",h:"Something is very OFF about the new teacher."},
+{t:"Keeper of the Lost Cities",a:"Shannon Messenger",v:"fantasy",s:"lib",h:"Telepath. Secret world. Everything changes."},
+{t:"Olivetti",a:"Allie Millington",v:"fantasy",s:"lib",h:"A typewriter tries to solve a family's disappearance."},
+{t:"Twilight Hauntings",a:"Angie Sage",v:"fantasy",s:"lib",h:"Magic is illegal. She's magic. Run."},
+{t:"A Wish in the Dark",a:"Christina Soontornvat",v:"fantasy",s:"lib",h:"Prison-born, on the run, chasing the meaning of light."},
+{t:"Nic Blake and the Remarkables",a:"Angie Thomas",v:"fantasy",s:"lib",h:"Her dad has magic. Now he's been accused."},
+{t:"A Rover's Story",a:"Jasmine Warga",v:"fantasy",s:"lib",h:"A Mars rover with feelings. Yes, you will cry."},
+{t:"What Stays Buried",a:"Suzanne Young",v:"spooky",s:"lib",h:"She can talk to ghosts, until she turns thirteen."},
+{t:"Hungry Bones",a:"Louise Hung",v:"spooky",s:"lib",h:"New house. Hungry ghost. Old secrets."},
+{t:"What Lives in the Woods",a:"Lindsay Currie",v:"spooky",s:"lib",h:"Creepy old mansion. Strange sounds. Summer, ruined."},
+{t:"Framed!",a:"James Ponti",v:"spooky",s:"lib",h:"Twelve-year-old consulting detective. For the FBI."},
+{t:"Not Quite a Ghost",a:"Anne Ursu",v:"spooky",s:"lib",h:"Her new attic bedroom is not empty."},
+{t:"The Beautiful Game",a:"Yamile Saied Mendez",v:"real",s:"lib",h:"The best player in town, until the team turns on her."},
+{t:"The Great Wall of Lucy Wu",a:"Wendy Wan-Long Shang",v:"real",s:"lib",h:"Her perfect year, suddenly shared with a great-aunt."},
+{t:"Ground Zero",a:"Alan Gratz",v:"true",s:"lib",h:"9/11, told from inside the towers."},
+{t:"Heroes",a:"Alan Gratz",v:"true",s:"lib",h:"Pearl Harbor, comic books, and standing by your best friend."},
+{t:"How to Find What You're Not Looking For",a:"Veera Hiranandani",v:"true",s:"lib",h:"1967: her sister's wedding splits the family."},
+{t:"Show Me a Sign",a:"Ann Clare LeZotte",v:"true",s:"lib",h:"A deaf island community, and a kidnapping."},
+{t:"Iceberg",a:"Jennifer A. Nielsen",v:"true",s:"lib",h:"Stowaway. On the Titanic."},
+{t:"Prairie Lotus",a:"Linda Sue Park",v:"true",s:"lib",h:"Building a life in a town that doesn't want you."},
+{t:"Village of Scoundrels",a:"Margi Preus",v:"true",s:"lib",h:"A whole town quietly outsmarts the Nazis."},
+{t:"The Bletchley Riddle",a:"Ruta Sepetys + Steve Sheinkin",v:"true",s:"lib",h:"Codebreakers, a missing mom, and WWII secrets."},
+{t:"Dead End in Norvelt",a:"Jack Gantos",v:"funny",s:"lib",h:"Grounded all summer. Then the obituaries get weird."},
+{t:"Chomp",a:"Carl Hiaasen",v:"funny",s:"lib",h:"A reality TV star goes missing in the Everglades."},
+{t:"Woke: A Young Poet's Call to Justice",a:"Mahogany L. Browne",v:"real",s:"lib",h:"Poems that light a fire."},
+{t:"My Head Has a Bellyache",a:"Chris Harris",v:"funny",s:"lib",h:"Ridiculous poems, escaped buffalo included."},
+{t:"House Arrest",a:"K. A. Holt",v:"real",s:"lib",h:"One stolen wallet. One year of journals. One good reason."},
+{t:"Murray Out of Water",a:"Taylor Tracy",v:"real",s:"lib",h:"The ocean gets her. Her family doesn't."},
+{t:"Other Words for Home",a:"Jasmine Warga",v:"real",s:"lib",h:"From Syria to Ohio, finding out what home means."},
+/* ---- PAPER ONLY ---- */
+{t:"Swim Team",a:"Johnnie Christmas",v:"real",s:"none",h:"Put on the math team? Nope: swim team. Can't swim."},
+{t:"Plain Jane and the Mermaid",a:"Vera Brosgol",v:"fantasy",s:"none",h:"She dives into a dangerous underwater world to rescue a prince."},
+{t:"Hermes: Tales of the Trickster",a:"George O'Connor",v:"fantasy",s:"none",h:"The trickster god, in comic form."},
+{t:"Astronauts: Women on the Final Frontier",a:"Ottaviani + Wicks",v:"true",s:"none",h:"The women who fought their way into space."},
+{t:"Swish!",a:"Suzanne Slade",v:"true",s:"none",h:"The high-flying Harlem Globetrotters origin story."},
+{t:"Rube Goldberg's Big Book of Building",a:"Jennifer George",v:"funny",s:"none",h:"25 ridiculous machines YOU build. No audio needed: it's a doing book."},
+{t:"Power to the Parasites!",a:"Chelsea L. Wood",v:"true",s:"none",h:"Parasites secretly run the world. Gross and great."},
+{t:"Untamed: The Wild Life of Jane Goodall",a:"Anita Silvey",v:"true",s:"none",h:"Jane Goodall and the chimps who changed science."},
+{t:"Marshmallow Clouds",a:"Kooser + Wanek",v:"real",s:"none",h:"Poems built for daydreaming."},
+{t:"Caught!",a:"Georgia Bragg",v:"funny",s:"none",h:"How history's most-wanted actually got nabbed."},
+{t:"Funny Girl",a:"Betsy Bird (editor)",v:"funny",s:"none",h:"The funniest stories ever, by hilarious women."},
+{t:"G is for Googol",a:"David M. Schwartz",v:"true",s:"none",h:"A math alphabet, A to Z(illion)."},
+{t:"If the World Were a Village",a:"David J. Smith",v:"true",s:"none",h:"The whole world, shrunk to 100 people."}
+];
+
+var VIBES = [["all","Everything"],["funny","Funny"],["spooky","Spooky + Mystery"],["fantasy","Fantasy + Sci-Fi"],["real","Real Life"],["true","True + History"]];
+var heard = {};
+try { heard = JSON.parse(localStorage.getItem("heardBooks") || "{}"); } catch(e) { heard = {}; }
+
+var state = { source:"start", vibe:"all" };
+var $ = function(id){ return document.getElementById(id); };
+function isSpot(b){ return b.s==="sp" || b.s==="spm"; }
+function bid(b){ return (b.t+"|"+b.a).replace(/[^a-z0-9]/gi,"_"); }
+
+function counts(){
+  var c = {sp:0, lib:0, none:0, star:0};
+  BOOKS.forEach(function(b){
+    if(isSpot(b)) c.sp++; else if(b.s==="lib") c.lib++; else c.none++;
+    if(b.star) c.star++;
+  });
+  return c;
+}
+
+function renderWaffle(){
+  var w = $("waffle"); w.innerHTML = "";
+  var sorted = BOOKS.slice().sort(function(a,b){
+    var rank = function(x){ return isSpot(x)?0 : x.s==="lib"?1 : 2; };
+    return rank(a)-rank(b);
+  });
+  sorted.forEach(function(b,i){
+    var d = document.createElement("div");
+    d.className = "dot " + (isSpot(b)?"spotify": b.s==="lib"?"library":"none") + (heard[bid(b)]?" heard":"");
+    d.style.animationDelay = (i*8)+"ms";
+    d.title = b.t;
+    w.appendChild(d);
+  });
+  var c = counts();
+  var lg = $("legend");
+  lg.innerHTML = "";
+  [ ["spotify","#1DB954", c.sp + " on Spotify right now"],
+    ["library","#3DA9FC", c.lib + " free with a library card"],
+    ["none","#3A4148", c.none + " paper-only"] ].forEach(function(item){
+    var btn = document.createElement("button");
+    btn.innerHTML = '<span class="swatch" style="background:'+item[1]+'"></span>' + item[2];
+    btn.onclick = function(){
+      state.source = (item[0]==="spotify")?"sp":(item[0]==="library")?"lib":"none";
+      state.vibe = "all";
+      syncChips(); renderGrid();
+      $("grid").scrollIntoView({behavior:"smooth", block:"start"});
+    };
+    lg.appendChild(btn);
+  });
+}
+
+function renderChips(){
+  var c = counts();
+  var src = [ ["start","Start here","6"], ["sp","On Spotify", String(c.sp)], ["lib","Free at library", String(c.lib)], ["all","Full inventory", String(BOOKS.length)] ];
+  var sc = $("source-chips"); sc.innerHTML = "";
+  src.forEach(function(s){
+    var b = document.createElement("button");
+    b.className = "chip"; b.dataset.key = s[0];
+    b.innerHTML = s[1] + ' <span class="n">' + s[2] + "</span>";
+    b.onclick = function(){ state.source = s[0]; syncChips(); renderGrid(); };
+    sc.appendChild(b);
+  });
+  var vc = $("vibe-chips"); vc.innerHTML = "";
+  VIBES.forEach(function(v){
+    var b = document.createElement("button");
+    b.className = "chip"; b.dataset.key = v[0];
+    b.textContent = v[1];
+    b.onclick = function(){ state.vibe = v[0]; syncChips(); renderGrid(); };
+    vc.appendChild(b);
+  });
+  syncChips();
+}
+
+function syncChips(){
+  Array.prototype.forEach.call($("source-chips").children, function(ch){
+    ch.classList.toggle("active", ch.dataset.key === state.source);
+  });
+  Array.prototype.forEach.call($("vibe-chips").children, function(ch){
+    ch.classList.toggle("active", ch.dataset.key === state.vibe);
+  });
+}
+
+function filtered(){
+  return BOOKS.filter(function(b){
+    if(state.source==="start" && !b.star) return false;
+    if(state.source==="sp" && !isSpot(b)) return false;
+    if(state.source==="lib" && b.s!=="lib") return false;
+    if(state.source==="none" && b.s!=="none") return false;
+    if(state.vibe!=="all" && b.v!==state.vibe) return false;
+    return true;
+  });
+}
+
+function renderGrid(){
+  var list = filtered();
+  var g = $("grid"); g.innerHTML = "";
+  $("count-line").textContent = list.length + (list.length===1?" book":" books") +
+    (state.source==="start" ? " — S-tier picks to start your run. Tap a chip above to unlock the rest." : "");
+  list.forEach(function(b){
+    var card = document.createElement("div");
+    card.className = "card " + (isSpot(b)?"spotify": b.s==="lib"?"library":"none");
+    var badges = "";
+    if(b.star) badges += '<span class="badge star">S-TIER PICK</span>';
+    if(b.s==="spm" && !b.unofficial) badges += '<span class="badge music">PLAYS LIKE MUSIC</span>';
+    if(b.unofficial) badges += '<span class="badge music">FREE RECORDING - SAMPLE FIRST</span>';
+    if(b.heavy) badges += '<span class="badge heavy">HEAVY TOPICS</span>';
+    if(b.classic) badges += '<span class="badge classic">CLASSIC</span>';
+    var actions = "";
+    if(isSpot(b)){
+      actions = '<a class="btn play" href="'+b.u+'" target="_blank" rel="noopener">Listen on Spotify</a>';
+    } else if(b.s==="lib"){
+      actions = '<button class="btn free" data-free="1">Get it free</button>';
+    } else {
+      actions = '<span class="paper-note">No audiobook exists (yet). This one is a page-turner — literally. Graphic novels are basically movies on paper.</span>';
+    }
+    var hid = bid(b);
+    card.innerHTML =
+      '<div class="top"><div><h3>'+b.t+'</h3><div class="author">'+b.a+'</div></div>'+
+      '<button class="btn ghost'+(heard[hid]?" on":"")+'" data-heard="1" aria-label="Mark as heard" title="Mark as heard">'+(heard[hid]?"&#9733;":"&#9734;")+'</button></div>'+
+      (badges? '<div class="badges">'+badges+'</div>':"")+
+      '<p class="hook">'+b.h+'</p>'+
+      '<div class="actions">'+actions+'</div>';
+    var hb = card.querySelector("[data-heard]");
+    hb.onclick = function(){
+      heard[hid] = !heard[hid];
+      if(!heard[hid]) delete heard[hid];
+      try { localStorage.setItem("heardBooks", JSON.stringify(heard)); } catch(e){}
+      hb.classList.toggle("on", !!heard[hid]);
+      hb.innerHTML = heard[hid] ? "&#9733;" : "&#9734;";
+      renderProgress(); renderWaffle();
+    };
+    var fb = card.querySelector("[data-free]");
+    if(fb){ fb.onclick = function(){ openLibby(b); }; }
+    g.appendChild(card);
+  });
+}
+
+function renderProgress(){
+  var n = Object.keys(heard).length;
+  var pct = Math.min(100, Math.round(n / BOOKS.length * 100));
+  $("prog-fill").style.width = (n===0? 0 : Math.max(pct,4)) + "%";
+  $("prog-label").textContent = n + " heard";
+  var lvl = "NOOB", msg = "Finish a book, tap its star, earn XP. That's the whole game.";
+  if(n>=1){ lvl="ROOKIE"; msg="Achievement unlocked: First Listen. +100 XP"; }
+  if(n>=3){ lvl="PRO"; msg="PRO status reached. Three books deep. +300 XP"; }
+  if(n>=5){ lvl="ELITE"; msg="ELITE tier. Certified audiobook machine. +500 XP"; }
+  if(n>=10){ lvl="LEGEND"; msg="Double digits. LEGEND behavior. +1000 XP"; }
+  if(n>=20){ lvl="FINAL BOSS"; msg="FINAL BOSS energy. The reading list fears you."; }
+  $("prog-lvl").textContent = "LVL: " + lvl;
+  $("prog-msg").textContent = msg;
+}
+
+function openLibby(b){
+  var q = b.t + " " + b.a;
+  var sheet = $("sheet");
+  sheet.innerHTML =
+    '<button class="close-x" onclick="closeSheet()" aria-label="Close">&#10005;</button>'+
+    '<h3>Get "'+b.t+'" free</h3>'+
+    '<p class="sub">SIDE QUEST: this one is not on Spotify, but the library has it free. Three moves, done:</p>'+
+    '<div class="step"><div class="num">1</div><p><b>Get the Libby app</b> (one time only). <a href="https://apps.apple.com/app/libby-by-overdrive/id1076402606" target="_blank" rel="noopener">Download Libby here</a>. It needs a library card — ask a grown-up; most libraries let you sign up online in about two minutes.</p></div>'+
+    '<div class="step"><div class="num">2</div><p><b>Copy the book title</b> so you do not have to type it:</p></div>'+
+    '<div class="copybox"><input id="copy-input" readonly value="'+q.replace(/"/g,"&quot;")+'"><button id="copy-btn">Copy</button></div>'+
+    '<div class="step"><div class="num">3</div><p><b>Open Libby, tap Search, paste, and borrow the audiobook.</b> If your library does not have it, tap "Notify Me" — or try the <a href="https://apps.apple.com/app/hoopla-digital/id580643740" target="_blank" rel="noopener">Hoopla</a> app, or ask a librarian to order it (they love doing this).</p></div>'+
+    '<p class="tinynote">Libby audiobooks are 100% free and totally legal. Library card = cheat code.</p>';
+  $("overlay").classList.add("open");
+  $("copy-btn").onclick = function(){
+    var inp = $("copy-input"); var ok = false;
+    try {
+      if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(inp.value); ok = true; }
+    } catch(e){}
+    if(!ok){
+      try { inp.focus(); inp.setSelectionRange(0, inp.value.length); ok = document.execCommand("copy"); } catch(e){}
+    }
+    var btn = $("copy-btn");
+    btn.textContent = ok ? "Copied!" : "Select + copy";
+    btn.classList.add("done");
+    setTimeout(function(){ btn.textContent = "Copy"; btn.classList.remove("done"); }, 2000);
+  };
+}
+function closeSheet(){ $("overlay").classList.remove("open"); }
+$("overlay").addEventListener("click", function(e){ if(e.target === this) closeSheet(); });
+
+var nn = $("nojs-note"); if(nn){ nn.parentNode.removeChild(nn); }
+renderWaffle(); renderChips(); renderGrid(); renderProgress();
+</script>
+</body>
+</html>
